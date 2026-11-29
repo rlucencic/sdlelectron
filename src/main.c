@@ -526,6 +526,7 @@ static const emu_machine_t machine = {
     .shutdown = shutdown,
     .console_info = console_info,
     .console_command = console_command,
+    .typing = elk_typing,
 };
 
 int main(int argc, char **argv)
