@@ -144,7 +144,8 @@ Media live in `~/sdlemu/electron/`, settings in `~/.config/sdlemu/settings.ini`;
 media are remembered across starts. `build/sdlelectron --help` lists the options.
 
 Keyboard, by position: Tab and Alt are FUNC, F1-F9 are f1-f9 and F10 is f0, Caps Lock is
-CAPS LK, End is COPY, Pause or F12 is BREAK.
+CAPS LK, End is COPY, Pause or F12 is BREAK. A gamepad gives keys: the d-pad or the left stick
+the cursor keys, A and X SPACE, B, Y and Start RETURN, Back ESCAPE.
 
 ## How it works
 
