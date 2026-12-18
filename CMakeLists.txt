@@ -6,7 +6,7 @@
 # The Electron itself is esp32electron's (../esp32electron/components/electron,
 # platform independent), the runtime sdlemu's (../sdlemu), the 6502
 # esp32emu's (../esp32emu): all four cloned side by side.
-cmake_minimum_required(VERSION 3.20)
+cmake_minimum_required(VERSION 3.21)
 project(sdlelectron C)
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
@@ -19,7 +19,6 @@ if(NOT EXISTS "${ESP32ELECTRON_DIR}/components/electron/include/electron.h")
 endif()
 
 add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../sdlemu" sdlemu)
-find_package(ZLIB REQUIRED)         # gzip-compressed UEF tapes (the boards use miniz)
 
 file(GLOB ELK_SOURCES CONFIGURE_DEPENDS "${ESP32ELECTRON_DIR}/components/electron/*.c")
 add_executable(sdlelectron
@@ -37,7 +36,9 @@ target_include_directories(sdlelectron PRIVATE
 # build's test hooks (M6502_HOST_HOOK, ELK_HOST_HOOK)
 target_compile_definitions(sdlelectron PRIVATE M6502_SLOW_PAGES)
 sdlemu_add_cores(sdlelectron m6502)
-target_link_libraries(sdlelectron PRIVATE sdlemu ZLIB::ZLIB)
-target_compile_options(sdlelectron PRIVATE -Wall -Wextra -Wno-unused-parameter -Wno-unused-result)
+target_link_libraries(sdlelectron PRIVATE sdlemu)
+sdlemu_runtime_dlls(sdlelectron)
+sdlemu_zlib(sdlelectron)
+sdlemu_warnings(sdlelectron -Wno-unused-result)
 
 install(TARGETS sdlelectron)
