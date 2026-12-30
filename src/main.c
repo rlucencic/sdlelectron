@@ -249,9 +249,27 @@ static void every_second(void)
 /* At the end (the emulation stopped): what every_second() would have
  * written later, the disks and a recording tape
  */
+static FILE *s_printer_file;
+static char s_printer_path[ELK_PATH_MAX];
+
+static void printer_out(uint8_t byte)
+{
+    if (!s_printer_file && s_printer_path[0]) {
+        s_printer_file = fopen(s_printer_path, "ab");
+    }
+    if (s_printer_file) {
+        fputc(byte, s_printer_file);
+        fflush(s_printer_file);
+    }
+}
+
 static void shutdown(void)
 {
     flush_media(NULL);
+    if (s_printer_file) {
+        fclose(s_printer_file);
+        s_printer_file = NULL;
+    }
 }
 
 /* ---- Starting ---- */
@@ -292,6 +310,18 @@ static bool start(void)
         }
         s_cfg.dfs = s_disk_rom;
     }
+    if (s_printer_file) {
+        fclose(s_printer_file);
+        s_printer_file = NULL;
+    }
+    s_printer_path[0] = 0;
+    const char *prn = getenv("ELK_PRINTER");
+    if (prn && prn[0]) {
+        snprintf(s_printer_path, sizeof(s_printer_path), "%s", prn);
+    } else if (disks_ready()) {
+        snprintf(s_printer_path, sizeof(s_printer_path), "%s/PRINTER.TXT", disks_folder());
+    }
+    s_cfg.printer = s_printer_path[0] ? printer_out : NULL;
     if (!elk_init(&s_cfg)) {
         emu_set_message("The Electron could not be set up: see the log.");
         return false;
