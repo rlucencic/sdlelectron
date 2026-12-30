@@ -197,7 +197,6 @@ flowchart LR
   saving and loading on ADFS, DFS and a blank tape across restarts. Not yet by hand in the
   window, with the sound heard, or with much software.
 - Over X forwarding (`ssh -Y`) every changed picture crosses the network.
-- A medium's path must be under 192 bytes (the core's limit).
 
 ## Credits
 

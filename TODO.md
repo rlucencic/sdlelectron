@@ -2,6 +2,6 @@
 
 ## Roadmap (2026-12-30)
 
-- [ ] Lift the 192-byte media path limit in the core and glue.
+- [x] Lift the 192-byte media path limit in the core and glue. (Done 2026-12-30: `ELK_PATH_MAX` = 1024 on desktop/host builds in `esp32electron` and `sdlelectron`, keeping 192 on ESP32 boards.)
 - [ ] Polish `.ssd` / `.dsd` write-protect and formatting behaviour.
 - [ ] Add Plus 1 printer output and analogue joystick option.

@@ -46,7 +46,7 @@ static void storage(bool sd_card)
 enum { DRIVE_TAPE, DRIVE_0, DRIVE_1, DRIVE_SK1, DRIVE_SK2, DRIVE_COUNT };
 enum { TAPE_BLANK_BYTES = 12 };
 
-static char s_tape[192];                /* as long as the core takes (tape.c) */
+static char s_tape[ELK_PATH_MAX];       /* as long as the core takes (tape.c) */
 
 static bool media_accepts(int drive, const char *path)
 {
