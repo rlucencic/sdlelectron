@@ -12,6 +12,7 @@ void settings_load(void)
 {
     settings.disk_expansion = DISK_NONE;
     settings.fast_tape = 0;
+    settings.analogue_joy = 0;
 
     nvs_handle_t h;
     if (nvs_open(NAMESPACE, NVS_READONLY, &h) != ESP_OK) {
@@ -26,6 +27,9 @@ void settings_load(void)
     if (nvs_get_u8(h, "fast_tape", &u8) == ESP_OK && u8 <= 1) {
         settings.fast_tape = u8;
     }
+    if (nvs_get_u8(h, "analogue_joy", &u8) == ESP_OK && u8 <= 1) {
+        settings.analogue_joy = u8;
+    }
     nvs_close(h);
 }
 
@@ -38,6 +42,7 @@ void settings_save(void)
     }
     nvs_set_u8(h, "disk_expansion", settings.disk_expansion);
     nvs_set_u8(h, "fast_tape", settings.fast_tape);
+    nvs_set_u8(h, "analogue_joy", settings.analogue_joy);
     nvs_commit(h);
     nvs_close(h);
 }

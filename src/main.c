@@ -359,9 +359,90 @@ static int disk_expansion_mode(void)
     return settings.disk_expansion;
 }
 
+static uint8_t s_pad_btn[2];
+
+static void pad_release_keys(void)
+{
+    static const int map[6] = {
+        ELK_KEY_UP, ELK_KEY_DOWN, ELK_KEY_LEFT, ELK_KEY_RIGHT, ELK_KEY_SPACE, ELK_KEY_RETURN
+    };
+    uint8_t held = s_pad_btn[0] | s_pad_btn[1];
+    s_pad_btn[0] = s_pad_btn[1] = 0;
+    for (int b = 0; b < 6; b++) {
+        if (held & (1u << b)) {
+            elk_key(map[b], false);
+        }
+    }
+}
+
+static void gamepad(int pad, const emu_pad_t *p)
+{
+    if (pad < 0 || pad > 1) {
+        return;
+    }
+    if (!settings.analogue_joy) {
+        static const uint8_t bits[6] = {
+            EMU_PAD_UP, EMU_PAD_DOWN, EMU_PAD_LEFT, EMU_PAD_RIGHT, EMU_PAD_FIRE, EMU_PAD_FIRE2
+        };
+        static const int keys[6] = {
+            ELK_KEY_UP, ELK_KEY_DOWN, ELK_KEY_LEFT, ELK_KEY_RIGHT, ELK_KEY_SPACE, ELK_KEY_RETURN
+        };
+        uint8_t prev = s_pad_btn[0] | s_pad_btn[1];
+        uint8_t cur = 0;
+        for (int b = 0; b < 6; b++) {
+            if (p->buttons & bits[b]) {
+                cur |= (uint8_t)(1u << b);
+            }
+        }
+        s_pad_btn[pad] = cur;
+        uint8_t now = s_pad_btn[0] | s_pad_btn[1];
+        uint8_t diff = prev ^ now;
+        for (int b = 0; b < 6; b++) {
+            if (diff & (1u << b)) {
+                elk_key(keys[b], (now & (1u << b)) != 0);
+            }
+        }
+        return;
+    }
+    /* Acorn ADVAL(1..4): 255 = left/up, 128 = centre, 0 = right/down */
+    int x = (32767 - p->x) * 255 / 65534;
+    int y = (32767 - p->y) * 255 / 65534;
+    if (x < 0) {
+        x = 0;
+    } else if (x > 255) {
+        x = 255;
+    }
+    if (y < 0) {
+        y = 0;
+    } else if (y > 255) {
+        y = 255;
+    }
+    elk_joystick(pad, (uint8_t)x, (uint8_t)y, (p->buttons & (EMU_PAD_FIRE | EMU_PAD_FIRE2)) != 0);
+}
+
+static const char *const joy_modes[] = { "Keyboard", "Plus 1 analogue", "" };
+
+static int joy_mode(void)
+{
+    return settings.analogue_joy ? 1 : 0;
+}
+
+static void set_joy_mode(int mode)
+{
+    uint8_t next = mode ? 1 : 0;
+    if (next != settings.analogue_joy) {
+        pad_release_keys();
+        elk_joystick(0, 0x80, 0x80, false);
+        elk_joystick(1, 0x80, 0x80, false);
+        settings.analogue_joy = next;
+        settings_save();
+    }
+}
+
 static const emu_choice_t choices[] = {
     { "Disk system", disk_expansions, disk_expansion_mode, set_disk_expansion, false },
     { "Tape speed", tape_modes, tape_mode, set_tape_mode, true },
+    { "Joystick", joy_modes, joy_mode, set_joy_mode, true },
 };
 
 /* ---- Status ---- */
@@ -458,7 +539,8 @@ static void status(emu_json_t *j, int section)
         emu_json_row(j, "Expansions", "Disk expansion off");
     }
     if (s_cfg.plus1 || elk_cart_size(0) || elk_cart_size(1)) {
-        emu_json_row(j, "Plus 1", s_cfg.plus1 ? "Expansion 1.00 and two cartridge slots" : "Two cartridge slots");
+        emu_json_row(j, "Plus 1", s_cfg.plus1 ? "Expansion 1.00, printer, analogue joysticks and two cartridge slots" :
+                     "Two cartridge slots");
     }
 }
 
@@ -554,6 +636,7 @@ static const emu_machine_t machine = {
     .audio_render = elk_audio_render,
     .audio_pending = elk_audio_pending,
     .hid_key = keymap_hid_key,
+    .gamepad = gamepad,
     .disks = &disks,
     .status = status,
     .every_second = every_second,

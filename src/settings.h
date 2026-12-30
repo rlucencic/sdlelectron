@@ -9,6 +9,7 @@ enum { DISK_NONE, DISK_ADFS, DISK_DFS };
 typedef struct {
     uint8_t disk_expansion;
     uint8_t fast_tape;
+    uint8_t analogue_joy;
 } settings_t;
 
 extern settings_t settings;
