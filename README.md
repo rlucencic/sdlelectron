@@ -89,7 +89,7 @@ It belongs to the SDL desktop family of the ESP32 emulators:
 - **Setup screen** in the window, first thing at start and any time with Ctrl+Alt+M:
   the disk system, the tape speed, the sound's volume, the tape, drives and cartridges (insert,
   eject, new blank ones), Start / Back / Restart, Reset
-- **The computer's keyboard**: keys by position, as the boards' Bluetooth keyboards
+- **The computer's keyboard**: symbolic US / Apple ISO mapping (typed characters match the Electron)
 - **Web page** at `http://<the Pi>:8080/`: drop images (or ZIP files) onto it, insert them,
   make blank ones, and watch the machine and its drives live
 - **Sound** through SDL (PipeWire, PulseAudio or ALSA), the machine paced by the clock
@@ -144,7 +144,8 @@ this repository.
 Media live in `~/sdlemu/electron/`, settings in `~/.config/sdlemu/settings.ini`; the inserted
 media are remembered across starts. `build/sdlelectron --help` lists the options.
 
-Keyboard, by position: Tab and Alt are FUNC, F1-F9 are f1-f9 and F10 is f0, Caps Lock is
+Keyboard, symbolic (US / Apple ISO layout): typed letters, digits and symbols match the
+Electron's characters. Tab and Alt are FUNC, F1-F9 are f1-f9 and F10 is f0, Caps Lock is
 CAPS LK, End is COPY, Pause or F12 is BREAK. A gamepad gives keys: the d-pad or the left stick
 the cursor keys, A and X SPACE, B, Y and Start RETURN, Back ESCAPE.
 
